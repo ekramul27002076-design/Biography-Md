@@ -1,0 +1,347 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives & Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'ekramul27002076@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isOptionalNumber(data, key) {
+      return !(key in data) || (data[key] is number);
+    }
+
+    function isValidProfile(data) {
+      return data.keys().hasAll(['brandName', 'fullName', 'sex', 'shortBio', 'themePreset', 'accentColor', 'updatedAt'])
+        && data.keys().hasOnly([
+          'brandName', 'fullName', 'nickname', 'sex', 'tagline', 'shortBio',
+          'statuses', 'activeStatusIndex', 'profilePhotoUrl', 'profilePhotoPath',
+          'fatherName', 'motherName', 'birthday', 'siblings', 'bloodGroup',
+          'presentAddress', 'permanentAddress', 'phone', 'whatsapp', 'publicEmail',
+          'facebookUrl', 'instagramUrl', 'cvUrl', 'cvStoragePath', 'cvFileName',
+          'appointmentEnabled', 'appointmentSlotNote', 'themePreset', 'accentColor',
+          'isDemo', 'updatedAt'
+        ])
+        && data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 80
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.sex in ['Male', 'Female', 'Other']
+        && data.shortBio is string && data.shortBio.size() <= 600
+        && data.themePreset in ['thunder-orange', 'ember-dark', 'warm-ivory', 'solar-slate']
+        && data.accentColor is string && data.accentColor.size() == 7 && data.accentColor.matches('^#[0-9A-Fa-f]{6}$')
+        && data.updatedAt is timestamp
+        && isOptionalString(data, 'nickname', 50)
+        && isOptionalString(data, 'tagline', 160)
+        && isOptionalNumber(data, 'activeStatusIndex')
+        && (!( 'statuses' in data ) || (data.statuses is list && data.statuses.size() <= 5 && (data.statuses.size() == 0 || (data.statuses[0] is string && data.statuses[0].size() <= 60))))
+        && isOptionalString(data, 'profilePhotoUrl', 1000)
+        && isOptionalString(data, 'profilePhotoPath', 300)
+        && isOptionalString(data, 'fatherName', 100)
+        && isOptionalString(data, 'motherName', 100)
+        && isOptionalString(data, 'birthday', 40)
+        && isOptionalString(data, 'siblings', 200)
+        && isOptionalString(data, 'bloodGroup', 10)
+        && isOptionalString(data, 'presentAddress', 250)
+        && isOptionalString(data, 'permanentAddress', 250)
+        && isOptionalString(data, 'phone', 30)
+        && isOptionalString(data, 'whatsapp', 30)
+        && isOptionalString(data, 'publicEmail', 120)
+        && isOptionalString(data, 'facebookUrl', 300)
+        && isOptionalString(data, 'instagramUrl', 300)
+        && isOptionalString(data, 'cvUrl', 1000)
+        && isOptionalString(data, 'cvStoragePath', 300)
+        && isOptionalString(data, 'cvFileName', 150)
+        && isOptionalBool(data, 'appointmentEnabled')
+        && isOptionalString(data, 'appointmentSlotNote', 200)
+        && isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidWidgetSettings(data) {
+      return data.keys().hasAll(['personalInfo', 'education', 'achievements', 'projects', 'cv', 'moments', 'updatedAt'])
+        && data.keys().hasOnly([
+          'personalInfo', 'education', 'achievements', 'projects', 'cv', 'moments',
+          'dreams_goals', 'favorite_movies', 'favorite_animes', 'favorite_colors',
+          'favorite_dramas', 'favorite_foods', 'travel_history', 'favorite_persons',
+          'loving_person', 'people_who_know_me', 'updatedAt'
+        ])
+        && data.personalInfo is bool
+        && data.education is bool
+        && data.achievements is bool
+        && data.projects is bool
+        && data.cv is bool
+        && data.moments is bool
+        && isOptionalBool(data, 'dreams_goals')
+        && isOptionalBool(data, 'favorite_movies')
+        && isOptionalBool(data, 'favorite_animes')
+        && isOptionalBool(data, 'favorite_colors')
+        && isOptionalBool(data, 'favorite_dramas')
+        && isOptionalBool(data, 'favorite_foods')
+        && isOptionalBool(data, 'travel_history')
+        && isOptionalBool(data, 'favorite_persons')
+        && isOptionalBool(data, 'loving_person')
+        && isOptionalBool(data, 'people_who_know_me')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEducation(data) {
+      return data.keys().hasAll(['examName', 'institution', 'year', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['examName', 'board', 'year', 'gpa', 'institution', 'group', 'order', 'isVisible', 'isDemo', 'createdAt', 'updatedAt'])
+        && data.examName is string && data.examName.size() >= 1 && data.examName.size() <= 120
+        && data.institution is string && data.institution.size() >= 1 && data.institution.size() <= 180
+        && data.year is string && data.year.size() <= 20
+        && data.isVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isOptionalString(data, 'board', 120)
+        && isOptionalString(data, 'gpa', 30)
+        && isOptionalString(data, 'group', 100)
+        && isOptionalNumber(data, 'order')
+        && isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll(['title', 'description', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'description', 'issuer', 'year', 'imageUrl', 'storagePath', 'order', 'isVisible', 'isDemo', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 150
+        && data.description is string && data.description.size() <= 1000
+        && data.isVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isOptionalString(data, 'issuer', 150)
+        && isOptionalString(data, 'year', 20)
+        && isOptionalString(data, 'imageUrl', 1000)
+        && isOptionalString(data, 'storagePath', 300)
+        && isOptionalNumber(data, 'order')
+        && isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'description', 'category', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'description', 'category', 'mediaUrl', 'thumbnailUrl', 'storagePath', 'externalLink', 'year', 'order', 'isVisible', 'isDemo', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 150
+        && data.description is string && data.description.size() <= 1500
+        && data.category in ['photos', 'videos', 'others']
+        && data.isVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isOptionalString(data, 'mediaUrl', 1000)
+        && isOptionalString(data, 'thumbnailUrl', 1000)
+        && isOptionalString(data, 'storagePath', 300)
+        && isOptionalString(data, 'externalLink', 500)
+        && isOptionalString(data, 'year', 20)
+        && isOptionalNumber(data, 'order')
+        && isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidMoment(data) {
+      return data.keys().hasAll(['title', 'imageUrl', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'caption', 'dateLabel', 'location', 'imageUrl', 'storagePath', 'order', 'isVisible', 'isDemo', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 150
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 1000
+        && data.isVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isOptionalString(data, 'caption', 600)
+        && isOptionalString(data, 'dateLabel', 60)
+        && isOptionalString(data, 'location', 120)
+        && isOptionalString(data, 'storagePath', 300)
+        && isOptionalNumber(data, 'order')
+        && isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidLifestyle(data) {
+      return data.keys().hasAll(['widgetKey', 'title', 'description', 'isVisible', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['widgetKey', 'title', 'subtitle', 'description', 'imageUrl', 'storagePath', 'colorHex', 'order', 'isVisible', 'isDemo', 'createdAt', 'updatedAt'])
+        && data.widgetKey in [
+          'dreams_goals', 'favorite_movies', 'favorite_animes', 'favorite_colors',
+          'favorite_dramas', 'favorite_foods', 'travel_history', 'favorite_persons',
+          'loving_person', 'people_who_know_me'
+        ]
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 150
+        && data.description is string && data.description.size() <= 1000
+        && data.isVisible is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isOptionalString(data, 'subtitle', 150)
+        && isOptionalString(data, 'imageUrl', 1000)
+        && isOptionalString(data, 'storagePath', 300)
+        && isOptionalString(data, 'colorHex', 20)
+        && isOptionalNumber(data, 'order')
+        && isOptionalBool(data, 'isDemo');
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['name', 'contact', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'contact', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.contact is string && data.contact.size() >= 3 && data.contact.size() <= 150
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 2000
+        && data.status in ['new', 'read', 'replied', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['name', 'contact', 'date', 'time', 'subject', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'contact', 'date', 'time', 'subject', 'status', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.contact is string && data.contact.size() >= 3 && data.contact.size() <= 150
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.time is string && data.time.size() >= 2 && data.time.size() <= 30
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 200
+        && data.status in ['pending', 'confirmed', 'completed', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'addedAt'])
+        && data.keys().hasOnly(['email', 'addedAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 150
+        && data.addedAt is timestamp;
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Singleton public portfolio profile & widget settings
+    match /portfolio_public/profile {
+      allow get: if true;
+      allow create: if isAdmin() && isValidProfile(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidProfile(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /portfolio_public/widget_settings {
+      allow get: if true;
+      allow create: if isAdmin() && isValidWidgetSettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidWidgetSettings(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Public portfolio collections (Admin-only write, public read)
+    match /education/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(itemId) && isValidEducation(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId) && isValidEducation(incoming())
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /achievements/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(itemId) && isValidAchievement(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId) && isValidAchievement(incoming())
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /projects/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(itemId) && isValidProject(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId) && isValidProject(incoming())
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /moments/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(itemId) && isValidMoment(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId) && isValidMoment(incoming())
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /lifestyle_items/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(itemId) && isValidLifestyle(incoming())
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(itemId) && isValidLifestyle(incoming())
+        && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // Private visitor submissions: Public can ONLY create validated initial docs; Admin ONLY can read/list/update/delete
+    match /messages/{msgId} {
+      allow get: if isAdmin() && isValidId(msgId);
+      allow list: if isAdmin();
+      allow create: if isValidId(msgId) && isValidMessage(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(msgId) && isValidMessage(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(msgId);
+    }
+
+    match /appointments/{aptId} {
+      allow get: if isAdmin() && isValidId(aptId);
+      allow list: if isAdmin();
+      allow create: if isValidId(aptId) && isValidAppointment(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(aptId) && isValidAppointment(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(aptId);
+    }
+
+    // Admin registry
+    match /admins/{uid} {
+      allow get: if isAdmin() && isValidId(uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdmin(incoming()) && incoming().addedAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}

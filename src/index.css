@@ -1,0 +1,169 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent-primary: #FF5C00;
+  --accent-secondary: #EA580C;
+  --accent-deep: #C2410C;
+  --thunder-gold: #F59E0B;
+  --thunder-gold-soft: #FEF3C7;
+  --accent-soft: rgba(255, 92, 0, 0.08);
+  --font-display: "Plus Jakarta Sans", "Noto Sans Bengali", "SolaimanLipi", system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-display);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.thunder-gradient-bg {
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 55%, var(--accent-deep) 100%);
+}
+
+.thunder-gold-canvas {
+  background-color: #FFFDF7;
+  background-image:
+    radial-gradient(900px 440px at 88% -8%, rgba(245, 158, 11, 0.24), transparent 65%),
+    radial-gradient(720px 380px at 8% 16%, color-mix(in srgb, var(--accent-primary) 11%, transparent), transparent 62%),
+    linear-gradient(155deg, #FFFFFF 0%, #FFFDF5 40%, #FEF5D5 76%, #FDE7AA 100%);
+}
+
+.dark .thunder-gold-canvas {
+  background-color: #0C0A09;
+  background-image:
+    radial-gradient(900px 420px at 88% -8%, rgba(245, 158, 11, 0.12), transparent 65%),
+    radial-gradient(700px 360px at 8% 12%, color-mix(in srgb, var(--accent-primary) 10%, transparent), transparent 60%);
+}
+
+.thunder-gold-card {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF7 54%, #FEF3CE 100%);
+}
+
+.dark .thunder-gold-card {
+  background: #1C1917;
+}
+
+.thunder-gold-header {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 252, 240, 0.92) 55%, rgba(254, 243, 199, 0.88) 100%);
+}
+
+.dark .thunder-gold-header {
+  background: rgba(12, 10, 9, 0.88);
+}
+
+/* =====================================================================
+   35mm Animated Filmstrip Photo Strip (White & Thunder Gold Theme)
+   ===================================================================== */
+
+@keyframes filmstrip-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.filmstrip-viewport {
+  opacity: 0.68;
+  transition: opacity 0.3s ease;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 1) 4%,
+    rgba(0, 0, 0, 1) 96%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 1) 4%,
+    rgba(0, 0, 0, 1) 96%,
+    transparent 100%
+  );
+}
+
+.filmstrip-viewport:hover,
+.filmstrip-viewport:focus-within {
+  opacity: 0.92;
+}
+
+.filmstrip-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation-name: filmstrip-ltr;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.filmstrip-viewport:hover .filmstrip-track,
+.filmstrip-viewport:focus-within .filmstrip-track,
+.filmstrip-track[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+.filmstrip-celluloid {
+  background: linear-gradient(180deg, #FBF2D6 0%, #FFFDF7 16%, #FFFDF7 84%, #F9ECC7 100%);
+  border-color: rgba(217, 155, 38, 0.34);
+}
+
+.dark .filmstrip-celluloid {
+  background: linear-gradient(180deg, #1C1917 0%, #141210 16%, #141210 84%, #1C1917 100%);
+  border-color: rgba(245, 158, 11, 0.24);
+}
+
+.filmstrip-sprocket-row {
+  height: 18px;
+  background-image: linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 7px,
+    rgba(168, 110, 24, 0.26) 7px,
+    rgba(168, 110, 24, 0.26) 19px,
+    transparent 19px,
+    transparent 26px
+  );
+  background-size: 26px 10px;
+  background-repeat: repeat-x;
+  background-position: left center;
+}
+
+.dark .filmstrip-sprocket-row {
+  background-image: linear-gradient(
+    to right,
+    transparent 0px,
+    transparent 7px,
+    rgba(251, 191, 36, 0.24) 7px,
+    rgba(251, 191, 36, 0.24) 19px,
+    transparent 19px,
+    transparent 26px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+

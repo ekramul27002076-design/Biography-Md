@@ -1,0 +1,262 @@
+{
+  "entities": {
+    "PortfolioProfile": {
+      "title": "PortfolioProfile",
+      "description": "Public biography, personal details, contact info, CV reference, and theme configuration for the portfolio owner.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nickname": { "type": "string", "maxLength": 50 },
+        "sex": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "shortBio": { "type": "string", "maxLength": 600 },
+        "statuses": { "type": "array", "description": "Active status labels (max 5)" },
+        "activeStatusIndex": { "type": "number" },
+        "profilePhotoUrl": { "type": "string", "maxLength": 1000 },
+        "profilePhotoPath": { "type": "string", "maxLength": 300 },
+        "fatherName": { "type": "string", "maxLength": 100 },
+        "motherName": { "type": "string", "maxLength": 100 },
+        "birthday": { "type": "string", "maxLength": 40 },
+        "siblings": { "type": "string", "maxLength": 200 },
+        "bloodGroup": { "type": "string", "maxLength": 10 },
+        "presentAddress": { "type": "string", "maxLength": 250 },
+        "permanentAddress": { "type": "string", "maxLength": 250 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "publicEmail": { "type": "string", "maxLength": 120 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "cvUrl": { "type": "string", "maxLength": 1000 },
+        "cvStoragePath": { "type": "string", "maxLength": 300 },
+        "cvFileName": { "type": "string", "maxLength": 150 },
+        "appointmentEnabled": { "type": "boolean" },
+        "appointmentSlotNote": { "type": "string", "maxLength": 200 },
+        "themePreset": { "type": "string", "enum": ["thunder-orange", "ember-dark", "warm-ivory", "solar-slate"] },
+        "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "maxLength": 7 },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "fullName", "sex", "shortBio", "themePreset", "accentColor", "updatedAt"]
+    },
+    "WidgetSettings": {
+      "title": "WidgetSettings",
+      "description": "Visibility toggles for each main and lifestyle bento widget.",
+      "type": "object",
+      "properties": {
+        "personalInfo": { "type": "boolean" },
+        "education": { "type": "boolean" },
+        "achievements": { "type": "boolean" },
+        "projects": { "type": "boolean" },
+        "cv": { "type": "boolean" },
+        "moments": { "type": "boolean" },
+        "dreams_goals": { "type": "boolean" },
+        "favorite_movies": { "type": "boolean" },
+        "favorite_animes": { "type": "boolean" },
+        "favorite_colors": { "type": "boolean" },
+        "favorite_dramas": { "type": "boolean" },
+        "favorite_foods": { "type": "boolean" },
+        "travel_history": { "type": "boolean" },
+        "favorite_persons": { "type": "boolean" },
+        "loving_person": { "type": "boolean" },
+        "people_who_know_me": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["personalInfo", "education", "achievements", "projects", "cv", "moments", "updatedAt"]
+    },
+    "EducationEntry": {
+      "title": "EducationEntry",
+      "description": "Academic degree, exam, board, GPA, institution, and group entry.",
+      "type": "object",
+      "properties": {
+        "examName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "board": { "type": "string", "maxLength": 120 },
+        "year": { "type": "string", "maxLength": 20 },
+        "gpa": { "type": "string", "maxLength": 30 },
+        "institution": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "group": { "type": "string", "maxLength": 100 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["examName", "institution", "year", "isVisible", "createdAt", "updatedAt"]
+    },
+    "AchievementEntry": {
+      "title": "AchievementEntry",
+      "description": "Certificate image, title, issuer, and description.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "issuer": { "type": "string", "maxLength": 150 },
+        "year": { "type": "string", "maxLength": 20 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "isVisible", "createdAt", "updatedAt"]
+    },
+    "ProjectEntry": {
+      "title": "ProjectEntry",
+      "description": "Projects and works supporting photos, videos, external links, and category filtering.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "enum": ["photos", "videos", "others"] },
+        "mediaUrl": { "type": "string", "maxLength": 1000 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "externalLink": { "type": "string", "maxLength": 500 },
+        "year": { "type": "string", "maxLength": 20 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "category", "isVisible", "createdAt", "updatedAt"]
+    },
+    "MomentEntry": {
+      "title": "MomentEntry",
+      "description": "Gallery photo with title, caption, date, and location.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "caption": { "type": "string", "maxLength": 600 },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "imageUrl", "isVisible", "createdAt", "updatedAt"]
+    },
+    "LifestyleEntry": {
+      "title": "LifestyleEntry",
+      "description": "Item belonging to one of the 10 lifestyle and favorites bento widgets.",
+      "type": "object",
+      "properties": {
+        "widgetKey": {
+          "type": "string",
+          "enum": [
+            "dreams_goals",
+            "favorite_movies",
+            "favorite_animes",
+            "favorite_colors",
+            "favorite_dramas",
+            "favorite_foods",
+            "travel_history",
+            "favorite_persons",
+            "loving_person",
+            "people_who_know_me"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "subtitle": { "type": "string", "maxLength": 150 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "storagePath": { "type": "string", "maxLength": 300 },
+        "colorHex": { "type": "string", "maxLength": 20 },
+        "order": { "type": "number" },
+        "isVisible": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["widgetKey", "title", "description", "isVisible", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Visitor-submitted contact message (private, readable only by Admin).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "contact": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "message": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "read", "replied", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contact", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AppointmentRequest": {
+      "title": "AppointmentRequest",
+      "description": "Visitor-submitted appointment booking (private, readable only by Admin).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "contact": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "time": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contact", "date", "time", "subject", "status", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin user record keyed by UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 150 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/portfolio_public/profile": {
+      "schema": { "$ref": "#/entities/PortfolioProfile" },
+      "description": "Singleton public portfolio profile document."
+    },
+    "/portfolio_public/widget_settings": {
+      "schema": { "$ref": "#/entities/WidgetSettings" },
+      "description": "Singleton visibility settings for portfolio widgets."
+    },
+    "/education/{itemId}": {
+      "schema": { "$ref": "#/entities/EducationEntry" },
+      "description": "Academic education records."
+    },
+    "/achievements/{itemId}": {
+      "schema": { "$ref": "#/entities/AchievementEntry" },
+      "description": "Achievement and certificate records."
+    },
+    "/projects/{itemId}": {
+      "schema": { "$ref": "#/entities/ProjectEntry" },
+      "description": "Projects and works showcase items."
+    },
+    "/moments/{itemId}": {
+      "schema": { "$ref": "#/entities/MomentEntry" },
+      "description": "Moments gallery photos."
+    },
+    "/lifestyle_items/{itemId}": {
+      "schema": { "$ref": "#/entities/LifestyleEntry" },
+      "description": "Entries across the 10 lifestyle and favorites widgets."
+    },
+    "/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private visitor contact messages."
+    },
+    "/appointments/{aptId}": {
+      "schema": { "$ref": "#/entities/AppointmentRequest" },
+      "description": "Private visitor appointment requests."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin accounts."
+    }
+  }
+}
